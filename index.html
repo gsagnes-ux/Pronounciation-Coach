@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spanish Learning Library · Pronunciation Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #F4F6F3;
+      --surface:     #FFFFFF;
+      --forest:      #1E3A2F;
+      --forest-mid:  #2E5442;
+      --amber:       #D4921E;
+      --amber-light: #FDF3E1;
+      --stone:       #5C6B64;
+      --stone-light: #8A9A92;
+      --divider:     #E4EAE6;
+
+      --green:       #2E7D4F;
+      --green-bg:    #EAF5EE;
+      --green-border:#A8D9B8;
+
+      --yellow:      #9A6F00;
+      --yellow-bg:   #FEF9E7;
+      --yellow-border:#E8D080;
+
+      --red:         #B83232;
+      --red-bg:      #FDEAEA;
+      --red-border:  #F0AAAA;
+
+      --radius-sm:   8px;
+      --radius-md:   14px;
+      --radius-lg:   20px;
+      --shadow-sm:   0 1px 4px rgba(30,58,47,.06), 0 2px 12px rgba(30,58,47,.05);
+      --shadow-md:   0 4px 20px rgba(30,58,47,.10), 0 1px 4px rgba(30,58,47,.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--forest);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Access denied screen ─────────────────────────────────── */
+    #access-denied {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--bg);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 9999;
+    }
+
+    #access-denied.visible { display: flex; }
+
+    .denied-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 52px 44px;
+      max-width: 480px;
+      text-align: center;
+    }
+
+    .denied-lock {
+      font-size: 2.6rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .denied-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--forest);
+      margin-bottom: 14px;
+    }
+
+    .denied-msg {
+      font-size: 0.93rem;
+      color: var(--stone);
+      line-height: 1.7;
+    }
+
+    .denied-badge {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 6px 16px;
+      background: var(--amber-light);
+      color: var(--amber);
+      border-radius: 40px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── App shell ────────────────────────────────────────────── */
+    #app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    #app.visible { display: block; }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    .site-header {
+      background: var(--forest);
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo-block { display: flex; align-items: center; gap: 12px; }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: var(--amber);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .logo-text { display: flex; flex-direction: column; }
+
+    .logo-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .logo-sub {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .member-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 40px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.7);
+      white-space: nowrap;
+    }
+
+    .member-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #6FCF8A;
+      flex-shrink: 0;
+    }
+
+    /* ── Main layout ──────────────────────────────────────────── */
+    .main-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Page intro ───────────────────────────────────────────── */
+    .page-intro {
+      margin-bottom: 36px;
+    }
+
+    .page-intro h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.8rem, 5vw, 2.4rem);
+      font-weight: 600;
+      color: var(--forest);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .page-intro h1 em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--amber);
+    }
+
+    .page-intro p {
+      font-size: 0.95rem;
+      color: var(--stone);
+      max-width: 520px;
+    }
+
+    /* ── Cards ────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 28px;
+      margin-bottom: 20px;
+      border: 1px solid var(--divider);
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--stone-light);
+      margin-bottom: 16px;
+    }
+
+    /* ── Dialect toggle ───────────────────────────────────────── */
+    .dialect-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dialect-option { position: relative; }
+
+    .dialect-option input[type="radio"] {
+      position: absolute;
+      opacity: 0; width: 0; height: 0;
+    }
+
+    .dialect-option label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border: 2px solid var(--divider);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+      user-select: none;
+    }
+
+    .dialect-option input:checked + label {
+      border-color: var(--forest);
+      background: #F0F5F2;
+      box-shadow: 0 0 0 3px rgba(30,58,47,0.07);
+    }
+
+    .dialect-flag { font-size: 1.5rem; flex-shrink: 0; }
+
+    .dialect-info { display: flex; flex-direction: column; }
+
+    .dialect-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--forest);
+      line-height: 1.3;
+    }
+
+    .dialect-note {
+      font-size: 0.74rem;
+      color: var(--stone-light);
+      margin-top: 2px;
+    }
+
+    .dialect-check {
+      margin-left: auto;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--divider);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.18s;
+      font-size: 0.65rem;
+      color: transparent;
+    }
+
+    .dialect-option input:checked + label .dialect-check {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    /* ── Text area ────────────────────────────────────────────── */
+    .text-input-wrap { position: relative; }
+
+    .practice-textarea {
+      width: 100%;
+      min-height: 140px;
+      border: 2px solid var(--divider);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--forest);
+      background: var(--bg);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+
+    .practice-textarea:focus { border-color: var(--forest-mid); }
+    .practice-textarea::placeholder { color: var(--stone-light); }
+
+    .sample-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .sample-chip {
+      padding: 5px 13px;
+      border: 1.5px solid var(--divider);
+      border-radius: 40px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--stone);
+      background: transparent;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-light);
+    }
+
+    /* ── Recording section ────────────────────────────────────── */
+    .record-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Mic button */
+    .mic-btn-wrap { position: relative; flex-shrink: 0; }
+
+    .mic-btn {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--forest);
+      transition: background 0.2s, transform 0.1s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mic-btn:hover:not(:disabled) { background: var(--forest-mid); }
+    .mic-btn:active:not(:disabled) { transform: scale(0.95); }
+    .mic-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .mic-btn.recording { background: var(--red); }
+
+    /* Waveform bars */
+    .mic-icon-static {
+      font-size: 1.6rem;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .waveform {
+      display: none;
+      align-items: flex-end;
+      gap: 3px;
+      height: 24px;
+    }
+
+    .waveform.active { display: flex; }
+
+    .wave-bar {
+      width: 4px;
+      border-radius: 2px;
+      background: #fff;
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+
+    .wave-bar:nth-child(1) { height: 8px;  animation-delay: 0s;    }
+    .wave-bar:nth-child(2) { height: 18px; animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { height: 24px; animation-delay: 0.3s;  }
+    .wave-bar:nth-child(4) { height: 14px; animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { height: 8px;  animation-delay: 0.6s;  }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.4); opacity: 0.6; }
+      50%       { transform: scaleY(1);   opacity: 1;   }
+    }
+
+    /* Ripple ring while recording */
+    .mic-ripple {
+      display: none;
+      position: absolute; inset: -10px;
+      border-radius: 50%;
+      border: 2px solid rgba(184,50,50,0.3);
+      animation: rippleGrow 1.4s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .mic-ripple.active { display: block; }
+
+    .mic-ripple-2 {
+      animation-delay: 0.7s;
+    }
+
+    @keyframes rippleGrow {
+      0%   { transform: scale(0.9); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .record-info { flex: 1; min-width: 180px; }
+
+    .record-status {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--forest);
+      margin-bottom: 4px;
+    }
+
+    .record-hint {
+      font-size: 0.83rem;
+      color: var(--stone-light);
+      line-height: 1.5;
+    }
+
+    .record-status.listening { color: var(--red); }
+
+    /* ── Transcript preview ───────────────────────────────────── */
+    .transcript-preview {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--divider);
+    }
+
+    .transcript-preview.visible { display: block; }
+
+    .transcript-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--stone-light);
+      margin-bottom: 6px;
+    }
+
+    .transcript-text {
+      font-size: 0.92rem;
+      color: var(--stone);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── Error notice ─────────────────────────────────────────── */
+    .error-notice {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      color: var(--red);
+      line-height: 1.5;
+    }
+
+    .error-notice.visible { display: block; }
+
+    /* ── Results section ──────────────────────────────────────── */
+    #results-section {
+      display: none;
+    }
+
+    #results-section.visible { display: block; }
+
+    /* Score summary bar */
+    .score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .score-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .score-pill {
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .score-pill.great  { background: var(--green-bg);  color: var(--green);  border: 1px solid var(--green-border);  }
+    .score-pill.okay   { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+    .score-pill.keep   { background: var(--red-bg);    color: var(--red);    border: 1px solid var(--red-border);    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--stone);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Word flow */
+    .words-flow {
+      line-height: 2.2;
+      font-size: 1.05rem;
+    }
+
+    .word-chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin: 3px 4px 3px 0;
+      font-weight: 500;
+      border: 1.5px solid transparent;
+      cursor: default;
+      transition: transform 0.1s;
+      position: relative;
+    }
+
+    .word-chip:hover { transform: translateY(-1px); }
+
+    .word-chip.correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .word-chip.needs-work {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+      color: var(--yellow);
+    }
+
+    .word-chip.incorrect {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Detail panel */
+    .detail-panel {
+      margin-top: 24px;
+      border-top: 1px solid var(--divider);
+      padding-top: 22px;
+    }
+
+    .detail-panel-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--stone);
+      margin-bottom: 14px;
+    }
+
+    .detail-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .detail-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .detail-status-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .detail-status-icon.correct    { background: var(--green-bg);  color: var(--green);  }
+    .detail-status-icon.needs-work { background: var(--yellow-bg); color: var(--yellow); }
+    .detail-status-icon.incorrect  { background: var(--red-bg);    color: var(--red);    }
+
+    .detail-word  { font-weight: 600; font-size: 1rem; color: var(--forest); margin-bottom: 2px; }
+    .detail-tip   { font-size: 0.86rem; color: var(--stone); line-height: 1.55; }
+
+    /* Try again button */
+    .try-again-row {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 24px;
+      border: 2px solid var(--forest);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--forest);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-secondary:hover { background: var(--forest); color: #fff; }
+
+    /* ── Loading state ────────────────────────────────────────── */
+    #loading-state {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    #loading-state.visible { display: block; }
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--divider);
+      border-top-color: var(--forest);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-msg {
+      font-size: 0.9rem;
+      color: var(--stone-light);
+    }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--divider);
+      padding: 20px 24px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--stone-light);
+    }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 540px) {
+      .card { padding: 20px; }
+      .dialect-toggle { grid-template-columns: 1fr; }
+      .dialect-option label { padding: 13px 15px; }
+      .header-inner { padding: 14px 0; }
+      .logo-name { font-size: 0.95rem; }
+      .main-wrap { padding: 28px 16px 60px; }
+      .words-flow { font-size: 0.98rem; }
+      .denied-card { padding: 36px 24px; }
+    }
+
+    /* ── Reduce motion ────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar, .mic-ripple, .spinner { animation: none; }
+      .wave-bar { transform: scaleY(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="access-denied" role="alert" aria-live="assertive">
+    <div class="denied-card">
+      <span class="denied-lock" aria-hidden="true">🔒</span>
+      <h1 class="denied-title">Access Denied</h1>
+      <p class="denied-msg">
+        This is an exclusive tool for active subscribers.
+        You must open this link directly through your official Patreon tier post to access it.
+      </p>
+      <span class="denied-badge">Patreon Members Only</span>
+    </div>
+  </div>
+
+  <div id="app" role="main">
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="logo-block">
+          <div class="logo-icon" aria-hidden="true">📚</div>
+          <div class="logo-text">
+            <span class="logo-name">Spanish Learning Library</span>
+            <span class="logo-sub">by Gabriella</span>
+          </div>
+        </div>
+        <div class="member-pill">
+          <div class="member-dot" aria-hidden="true"></div>
+          Active Member
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div class="page-intro">
+        <h1>Pronunciation <em>Coach</em></h1>
+        <p>Paste any Spanish text, choose your dialect, then speak it aloud. Every word gets scored instantly.</p>
+      </div>
+
+      <!-- Step 1 · Dialect -->
+      <div class="card">
+        <p class="card-label">Step 1 · Choose your Spanish dialect</p>
+        <div class="dialect-toggle" role="radiogroup" aria-label="Spanish dialect">
+          <div class="dialect-option">
+            <input type="radio" name="dialect" id="d-castilian" value="es-ES" checked />
+            <label for="d-castilian">
+              <span class="dialect-flag" aria-hidden="true">🇪🇸</span>
+              <span class="dialect-info">
+                <span class="dialect-name">Castilian Spanish</span>
+                <span class="dialect-note">Spain · ceceo, vosotros</span>
+              </span>
+              <span class="dialect-check" aria-hidden="true">✓</span>
+            </label>
+          </div>
+          <div class="dialect-option">
+            <input type="radio" name="dialect" id="d-latam" value="es-MX" />
+            <label for="d-latam">
+              <span class="dialect-flag" aria-hidden="true">🌎</span>
+              <span class="dialect-info">
+                <span class="dialect-name">Latin American</span>
+                <span class="dialect-note">Americas · seseo, ustedes</span>
+              </span>
+              <span class="dialect-check" aria-hidden="true">✓</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 · Text -->
+      <div class="card">
+        <p class="card-label">Step 2 · Paste or type your Spanish text</p>
+        <div class="text-input-wrap">
+          <textarea
+            id="practice-text"
+            class="practice-textarea"
+            placeholder="e.g.  Hola, ¿cómo estás? Me alegra verte hoy."
+            aria-label="Spanish text to practice"
+            spellcheck="false"
+          ></textarea>
+        </div>
+        <div class="sample-row" aria-label="Sample texts">
+          <button class="sample-chip" data-sample="Hola, ¿cómo estás? Me alegra mucho verte.">👋 Greeting</button>
+          <button class="sample-chip" data-sample="El cielo es azul y las flores huelen muy bien.">🌸 Nature</button>
+          <button class="sample-chip" data-sample="Quiero pedir una mesa para dos personas, por favor.">🍽️ Restaurant</button>
+          <button class="sample-chip" data-sample="Hace mucho calor hoy. Necesito beber agua fría.">☀️ Weather</button>
+          <button class="sample-chip" data-sample="Me gustaría aprender más palabras en español cada día.">📖 Learning</button>
+        </div>
+      </div>
+
+      <!-- Step 3 · Record -->
+      <div class="card">
+        <p class="card-label">Step 3 · Speak the text aloud</p>
+        <div class="record-area">
+          <div class="mic-btn-wrap">
+            <div class="mic-ripple" aria-hidden="true"></div>
+            <div class="mic-ripple mic-ripple-2" aria-hidden="true"></div>
+            <button class="mic-btn" id="mic-btn" aria-label="Start speaking" aria-pressed="false">
+              <span class="mic-icon-static" aria-hidden="true">🎙️</span>
+              <div class="waveform" aria-hidden="true">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+              </div>
+            </button>
+          </div>
+          <div class="record-info">
+            <div class="record-status" id="record-status">Ready to listen</div>
+            <div class="record-hint" id="record-hint">
+              Press the mic button, then read your text aloud clearly and at a natural pace. Press again to stop.
+            </div>
+          </div>
+        </div>
+        <div class="transcript-preview" id="transcript-preview">
+          <div class="transcript-label">What you said</div>
+          <div class="transcript-text" id="transcript-text"></div>
+        </div>
+        <div class="error-notice" id="error-notice" role="alert"></div>
+      </div>
+
+      <!-- Loading -->
+      <div id="loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="loading-msg">Analysing your pronunciation…</p>
+      </div>
+
+      <!-- Step 4 · Results -->
+      <div id="results-section" class="card">
+        <div class="score-bar">
+          <div class="score-title">Your Results</div>
+          <div class="score-pill" id="score-pill"></div>
+        </div>
+        <div class="legend" aria-label="Colour key">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Correct</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Needs work</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Incorrect</div>
+        </div>
+        <div class="words-flow" id="words-flow" aria-live="polite"></div>
+        <div class="detail-panel">
+          <div class="detail-panel-title">Word-by-word feedback</div>
+          <div id="detail-list"></div>
+        </div>
+        <div class="try-again-row">
+          <button class="btn-secondary" id="try-again-btn">↺ Try again</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      Spanish Learning Library by Gabriella · Patreon Members Only
+    </footer>
+  </div>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════════
+     1 · ACCESS GATE
+  ═══════════════════════════════════════════════════════════════ */
+  (function () {
+    const ACCESS_CODE = 'SagnesSpanish2026';
+    const params = new URLSearchParams(window.location.search);
+    const granted = params.get('access') === ACCESS_CODE;
+
+    if (granted) {
+      document.getElementById('app').classList.add('visible');
+    } else {
+      document.getElementById('access-denied').classList.add('visible');
+    }
+  })();
+
+  /* ═══════════════════════════════════════════════════════════════
+     2 · DOM REFS
+  ═══════════════════════════════════════════════════════════════ */
+  const micBtn          = document.getElementById('mic-btn');
+  const micIconStatic   = micBtn.querySelector('.mic-icon-static');
+  const waveform        = micBtn.querySelector('.waveform');
+  const micRipples      = document.querySelectorAll('.mic-ripple');
+  const practiceText    = document.getElementById('practice-text');
+  const recordStatus    = document.getElementById('record-status');
+  const recordHint      = document.getElementById('record-hint');
+  const transcriptPrev  = document.getElementById('transcript-preview');
+  const transcriptText  = document.getElementById('transcript-text');
+  const errorNotice     = document.getElementById('error-notice');
+  const loadingState    = document.getElementById('loading-state');
+  const resultsSection  = document.getElementById('results-section');
+  const wordsFlow       = document.getElementById('words-flow');
+  const detailList      = document.getElementById('detail-list');
+  const scorePill       = document.getElementById('score-pill');
+  const tryAgainBtn     = document.getElementById('try-again-btn');
+  const sampleChips     = document.querySelectorAll('.sample-chip');
+
+  /* ═══════════════════════════════════════════════════════════════
+     3 · STATE
+  ═══════════════════════════════════════════════════════════════ */
+  let recognition  = null;
+  let isRecording  = false;
+  let spokenText   = '';
+
+  /* ═══════════════════════════════════════════════════════════════
+     4 · SAMPLE CHIPS
+  ═══════════════════════════════════════════════════════════════ */
+  sampleChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      practiceText.value = chip.dataset.sample;
+      resetResults();
+      practiceText.focus();
+    });
+  });
+
+  /* ═══════════════════════════════════════════════════════════════
+     5 · RECORDING
+  ═══════════════════════════════════════════════════════════════ */
+  function getDialect() {
+    return document.querySelector('input[name="dialect"]:checked')?.value || 'es-ES';
+  }
+
+  micBtn.addEventListener('click', () => {
+    if (isRecording) stopRecording();
+    else startRecording();
+  });
+
+  function startRecording() {
+    const text = practiceText.value.trim();
+    if (!text) {
+      showError('Please add some Spanish text in Step 2 before recording.');
+      return;
+    }
+
+    clearError();
+    resetResults();
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showError('Speech recognition is not fully supported in this browser environment. Try opening this page inside Chrome, Edge, or Safari mobile.');
+      return;
+    }
+
+    recognition = new SR();
+    recognition.lang = getDialect();
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.continuous = false;
+
+    recognition.onresult = e => {
+      spokenText = e.results[0][0].transcript;
+      showTranscript(spokenText);
+      analyzeLocally(practiceText.value.trim(), spokenText);
+    };
+
+    recognition.onerror = e => {
+      stopRecordingUI();
+      const msgs = {
+        'not-allowed': `Microphone access was denied. Please click the lock icon in your browser's address bar, allow microphone access, then try again.`,
+        'no-speech':   `No speech was detected. Make sure your microphone is working and try again.`,
+        'network':     `A network error occurred. Please check your connection and try again.`,
+      };
+      showError(msgs[e.error] || `Recording error (${e.error}). Please try again.`);
+    };
+
+    recognition.onend = () => stopRecordingUI();
+
+    recognition.start();
+    isRecording = true;
+    setRecordingUI(true);
+  }
+
+  function stopRecording() {
+    recognition?.stop();
+    stopRecordingUI();
+  }
+
+  function setRecordingUI(active) {
+    micBtn.classList.toggle('recording', active);
+    micBtn.setAttribute('aria-pressed', active);
+    micBtn.setAttribute('aria-label', active ? 'Stop recording' : 'Start speaking');
+    micIconStatic.style.display = active ? 'none' : 'block';
+    waveform.classList.toggle('active', active);
+    micRipples.forEach(r => r.classList.toggle('active', active));
+    recordStatus.textContent = active ? 'Listening…' : 'Ready to listen';
+    recordStatus.classList.toggle('listening', active);
+    recordHint.textContent = active
+      ? `Read the text aloud clearly. Press the mic again when you're done.`
+      : `Press the mic button, then read your text aloud clearly and at a natural pace. Press again to stop.`;
+  }
+
+  function stopRecordingUI() {
+    isRecording = false;
+    setRecordingUI(false);
+  }
+
+  function showTranscript(text) {
+    transcriptText.textContent = text;
+    transcriptPrev.classList.add('visible');
+  }
+
+  function showError(msg) {
+    errorNotice.textContent = msg;
+    errorNotice.classList.add('visible');
+  }
+
+  function clearError() {
+    errorNotice.textContent = '';
+    errorNotice.classList.remove('visible');
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     6 · CLIENT-SIDE LOCAL ALGORITHM (Free, Safe, Instant)
+  ═══════════════════════════════════════════════════════════════ */
+  function cleanWord(str) {
+    return str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()¿?¡]/g, "").trim();
+  }
+
+  function analyzeLocally(targetText, spokenText) {
+    loadingState.classList.add('visible');
+    resultsSection.classList.remove('visible');
+
+    // Simulate short visual layout process
+    setTimeout(() => {
+      const targetWords = targetText.split(/\s+/);
+      const spokenCleaned = spokenText.split(/\s+/).map(cleanWord);
+
+      const analyzedWords = targetWords.map((word) => {
+        const cleanedTarget = cleanWord(word);
+        
+        let status = "incorrect";
+        let tip = "This word wasn't detected in your speech. Try emphasizing each syllable clearly.";
+
+        // Match Logic
+        if (spokenCleaned.includes(cleanedTarget)) {
+          status = "correct";
+          tip = "Perfect pronunciation! Crystal clear and easy to understand.";
+        } else {
+          // Look for partial sound similarity
+          const closeMatch = spokenCleaned.find(spoken => {
+            return spoken.startsWith(cleanedTarget.substring(0, 3)) || cleanedTarget.startsWith(spoken.substring(0, 3));
+          });
+          if (closeMatch) {
+            status = "needs-work";
+            tip = `Sounded similar to "${closeMatch}". Pay close attention to vowels and accent marks.`;
+          }
+        }
+
+        return {
+          word: word,
+          status: status,
+          tip: tip
+        };
+      });
+
+      loadingState.classList.remove('visible');
+      renderResults(analyzedWords);
+    }, 800);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     7 · RENDER RESULTS
+  ═══════════════════════════════════════════════════════════════ */
+  function renderResults(words) {
+    wordsFlow.innerHTML  = '';
+    detailList.innerHTML = '';
+
+    const counts = { correct: 0, 'needs-work': 0, incorrect: 0 };
+    words.forEach(w => { if (counts[w.status] !== undefined) counts[w.status]++; });
+
+    const total = words.length;
+    const pct   = total ? Math.round((counts.correct / total) * 100) : 0;
+
+    if (pct >= 80) {
+      scorePill.textContent = `🎉 ${pct}% — ¡Excelente!`;
+      scorePill.className   = 'score-pill great';
+    } else if (pct >= 50) {
+      scorePill.textContent = `👍 ${pct}% — ¡Muy bien!`;
+      scorePill.className   = 'score-pill okay';
+    } else {
+      scorePill.textContent = `💪 ${pct}% — ¡Sigue practicando!`;
+      scorePill.className   = 'score-pill keep';
+    }
+
+    words.forEach(w => {
+      const chip = document.createElement('span');
+      chip.className   = `word-chip ${w.status}`;
+      chip.textContent = w.word;
+      chip.title       = w.tip;
+      chip.setAttribute('role', 'img');
+      chip.setAttribute('aria-label', `${w.word} — ${w.status.replace('-', ' ')}: ${w.tip}`);
+      wordsFlow.appendChild(chip);
+      wordsFlow.appendChild(document.createTextNode(' '));
+    });
+
+    const icons = { correct: '✓', 'needs-work': '~', incorrect: '✗' };
+    words.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'detail-item';
+      row.innerHTML = `
+        <div class="detail-status-icon ${w.status}" aria-hidden="true">${icons[w.status]}</div>
+        <div>
+          <div class="detail-word">${escapeHTML(w.word)}</div>
+          <div class="detail-tip">${escapeHTML(w.tip)}</div>
+        </div>`;
+      detailList.appendChild(row);
+    });
+
+    resultsSection.classList.add('visible');
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     8 · HELPERS
+  ═══════════════════════════════════════════════════════════════ */
+  function resetResults() {
+    resultsSection.classList.remove('visible');
+    loadingState.classList.remove('visible');
+    wordsFlow.innerHTML  = '';
+    detailList.innerHTML = '';
+    transcriptPrev.classList.remove('visible');
+    transcriptText.textContent = '';
+    clearError();
+  }
+
+  tryAgainBtn.addEventListener('click', () => {
+    resetResults();
+    micBtn.focus();
+  });
+
+  practiceText.addEventListener('input', resetResults);
+  document.querySelectorAll('input[name="dialect"]').forEach(r => r.addEventListener('change', resetResults));
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  </script>
+</body>
+</html>
